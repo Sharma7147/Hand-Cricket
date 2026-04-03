@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Hand Cricket ⚡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;600;700&family=Exo+2:ital,wght@0,300;0,400;0,700;0,900;1,700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --bg:        #020409;
+  --surface:   #070d1a;
+  --surface2:  #0c1526;
+  --green:     #00ffaa;
+  --green2:    #00cc88;
+  --gold:      #ffcc00;
+  --gold2:     #ff9900;
+  --red:       #ff3366;
+  --cyan:      #00ddff;
+  --purple:    #9966ff;
+  --text:      #ddeeff;
+  --muted:     #445566;
+  --muted2:    #2a3a4a;
+  --glow-g: 0 0 24px rgba(0,255,170,0.5), 0 0 60px rgba(0,255,170,0.15);
+  --glow-y: 0 0 24px rgba(255,204,0,0.5), 0 0 60px rgba(255,204,0,0.15);
+  --glow-r: 0 0 24px rgba(255,51,102,0.5), 0 0 60px rgba(255,51,102,0.15);
+  --glow-c: 0 0 24px rgba(0,221,255,0.5), 0 0 60px rgba(0,221,255,0.15);
+  --t: 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ═══════════════════════════════════════════
+   RESET + BASE
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;-webkit-font-smoothing:antialiased;}
+
+/* animated starfield BG */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,255,170,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(153,102,255,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 60% at 60% 40%, rgba(0,221,255,0.03) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+  animation:bgShift 12s ease-in-out infinite alternate;
+}
+@keyframes bgShift{
+  0%{opacity:0.6}
+  100%{opacity:1}
+}
+
+/* scanlines overlay */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.screen{
+  position:fixed;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;overflow-y:auto;
+  opacity:0;pointer-events:none;
+  transform:translateY(18px) scale(0.98);
+  transition:opacity var(--t),transform var(--t);
+}
+.screen.active{opacity:1;pointer-events:all;transform:none;}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY HELPERS
+═══════════════════════════════════════════ */
+.mono{font-family:'Share Tech Mono',monospace;}
+.label-xs{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.label-sm{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+
+/* ═══════════════════════════════════════════
+   NEON BORDER UTILITY
+═══════════════════════════════════════════ */
+.neon-border-g{border:1px solid rgba(0,255,170,0.3);box-shadow:inset 0 0 20px rgba(0,255,170,0.04),var(--glow-g);}
+.neon-border-y{border:1px solid rgba(255,204,0,0.3);box-shadow:inset 0 0 20px rgba(255,204,0,0.04),var(--glow-y);}
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+#home-screen{gap:0;}
+
+.home-hero{text-align:center;margin-bottom:36px;position:relative;}
+
+.cricket-stadium{
+  width:140px;height:90px;margin:0 auto 20px;position:relative;
+}
+.stadium-oval{
+  width:140px;height:90px;border-radius:50%;
+  border:2px solid rgba(0,255,170,0.4);
+  background:radial-gradient(ellipse at center, rgba(0,255,170,0.06) 0%, transparent 70%);
+  position:absolute;
+  animation:stadiumPulse 3s ease-in-out infinite;
+  box-shadow:0 0 30px rgba(0,255,170,0.15),inset 0 0 30px rgba(0,255,170,0.05);
+}
+.stadium-pitch{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:14px;height:50px;background:linear-gradient(180deg,rgba(255,204,0,0.6),rgba(255,204,0,0.2));
+  border-radius:3px;border:1px solid rgba(255,204,0,0.5);
+}
+.stadium-bat{
+  position:absolute;top:50%;left:50%;
+  font-size:32px;transform:translate(-50%,-50%) rotate(-30deg);
+  filter:drop-shadow(0 0 10px rgba(0,255,170,0.8));
+  animation:batFloat 2.5s ease-in-out infinite;
+}
+@keyframes batFloat{
+  0%,100%{transform:translate(-50%,-50%) rotate(-30deg) translateY(0);}
+  50%{transform:translate(-50%,-50%) rotate(-20deg) translateY(-6px);}
+}
+@keyframes stadiumPulse{
+  0%,100%{box-shadow:0 0 30px rgba(0,255,170,0.15),inset 0 0 30px rgba(0,255,170,0.05);}
+  50%{box-shadow:0 0 50px rgba(0,255,170,0.3),inset 0 0 40px rgba(0,255,170,0.1);}
+}
+
+.home-title{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(40px,11vw,64px);
+  font-weight:700;
+  letter-spacing:4px;
+  text-transform:uppercase;
+  line-height:1;
+  background:linear-gradient(135deg,var(--green) 0%,var(--cyan) 50%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 20px rgba(0,255,170,0.4));
+}
+.home-subtitle{
+  font-size:11px;letter-spacing:6px;text-transform:uppercase;
+  color:var(--muted);margin-top:8px;
+}
+
+.home-actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin-bottom:24px;}
+
+/* Main CTA buttons */
+.btn-cta{
+  width:100%;padding:16px 24px;border:none;border-radius:14px;
+  font-family:'Exo 2',sans-serif;font-size:16px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;
+  position:relative;overflow:hidden;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-cta::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.12) 50%,transparent 100%);
+  transform:translateX(-100%);transition:transform 0.5s;
+}
+.btn-cta:hover::before{transform:translateX(100%);}
+.btn-cta:active{transform:scale(0.97);}
+.btn-cta:disabled{opacity:0.4;cursor:not-allowed;}
+
+.btn-green{
+  background:linear-gradient(135deg,rgba(0,255,170,0.15),rgba(0,204,136,0.1));
+  border:1.5px solid rgba(0,255,170,0.5);color:var(--green);
+  box-shadow:0 4px 24px rgba(0,255,170,0.15),inset 0 1px 0 rgba(0,255,170,0.2);
+}
+.btn-green:hover{background:linear-gradient(135deg,rgba(0,255,170,0.22),rgba(0,204,136,0.15));box-shadow:var(--glow-g);}
+
+.btn-gold{
+  background:linear-gradient(135deg,rgba(255,204,0,0.12),rgba(255,153,0,0.08));
+  border:1.5px solid rgba(255,204,0,0.4);color:var(--gold);
+  box-shadow:0 4px 24px rgba(255,204,0,0.12),inset 0 1px 0 rgba(255,204,0,0.15);
+}
+.btn-gold:hover{background:linear-gradient(135deg,rgba(255,204,0,0.2),rgba(255,153,0,0.12));box-shadow:var(--glow-y);}
+
+.btn-cyan{
+  background:linear-gradient(135deg,rgba(0,221,255,0.1),rgba(0,170,255,0.06));
+  border:1.5px solid rgba(0,221,255,0.3);color:var(--cyan);
+  box-shadow:0 4px 24px rgba(0,221,255,0.1),inset 0 1px 0 rgba(0,221,255,0.1);
+}
+.btn-cyan:hover{background:linear-gradient(135deg,rgba(0,221,255,0.18),rgba(0,170,255,0.1));box-shadow:var(--glow-c);}
+
+/* Join card */
+.join-card{
+  width:100%;max-width:340px;
+  background:rgba(7,13,26,0.9);
+  border:1px solid rgba(0,255,170,0.15);
+  border-radius:18px;padding:20px;
+  backdrop-filter:blur(12px);
+}
+.join-row{display:flex;gap:10px;margin-top:12px;}
+.code-input{
+  flex:1;background:rgba(0,255,170,0.04);
+  border:1.5px solid rgba(0,255,170,0.2);border-radius:10px;
+  padding:13px 14px;
+  font-family:'Share Tech Mono',monospace;font-size:22px;font-weight:400;
+  letter-spacing:8px;text-align:center;color:var(--green);
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+.code-input:focus{outline:none;border-color:var(--green);box-shadow:var(--glow-g);}
+.code-input::placeholder{color:var(--muted);letter-spacing:4px;font-size:16px;}
+.btn-join{
+  padding:13px 18px;border:1.5px solid rgba(255,204,0,0.4);border-radius:10px;
+  background:rgba(255,204,0,0.08);color:var(--gold);
+  font-family:'Exo 2',sans-serif;font-size:14px;font-weight:700;letter-spacing:1px;
+  cursor:pointer;transition:all 0.2s;text-transform:uppercase;white-space:nowrap;
+}
+.btn-join:hover{background:rgba(255,204,0,0.16);box-shadow:var(--glow-y);}
+
+/* ═══════════════════════════════════════════
+   WAITING SCREEN
+═══════════════════════════════════════════ */
+#waiting-screen{gap:0;}
+.waiting-wrap{text-align:center;width:100%;max-width:380px;}
+
+.code-display-box{
+  background:rgba(0,255,170,0.03);border:1px solid rgba(0,255,170,0.2);
+  border-radius:20px;padding:28px 24px;margin:20px 0;position:relative;overflow:hidden;
+}
+.code-display-box::before{
+  content:'';position:absolute;top:-1px;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  animation:scanLine 2s linear infinite;
+}
+@keyframes scanLine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.code-big{
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(48px,16vw,80px);
+  letter-spacing:14px;color:var(--green);
+  text-shadow:0 0 30px rgba(0,255,170,0.6),0 0 60px rgba(0,255,170,0.2);
+  animation:codePulse 2.5s ease-in-out infinite;
+}
+@keyframes codePulse{
+  0%,100%{text-shadow:0 0 20px rgba(0,255,170,0.5),0 0 40px rgba(0,255,170,0.15);}
+  50%{text-shadow:0 0 40px rgba(0,255,170,0.9),0 0 80px rgba(0,255,170,0.3);}
+}
+
+.share-hint{font-size:13px;color:var(--muted);margin-top:8px;}
+
+.radar{
+  width:60px;height:60px;margin:24px auto;position:relative;
+}
+.radar-ring{
+  position:absolute;border-radius:50%;border:2px solid var(--green);
+  animation:radarExpand 2s ease-out infinite;
+}
+.radar-ring:nth-child(1){inset:0;animation-delay:0s;}
+.radar-ring:nth-child(2){inset:0;animation-delay:0.6s;}
+.radar-ring:nth-child(3){inset:0;animation-delay:1.2s;}
+@keyframes radarExpand{
+  0%{transform:scale(0.3);opacity:0.8;}
+  100%{transform:scale(1.8);opacity:0;}
+}
+.radar-center{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:20px;filter:drop-shadow(0 0 8px var(--green));
+}
+
+/* ═══════════════════════════════════════════
+   TOSS SCREEN
+═══════════════════════════════════════════ */
+#toss-screen{gap:0;}
+.toss-wrap{text-align:center;width:100%;max-width:380px;}
+
+.coin-arena{
+  width:160px;height:160px;margin:24px auto;
+  position:relative;perspective:800px;
+}
+.coin{
+  width:120px;height:120px;position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);transform-style:preserve-3d;
+}
+.coin.flip{animation:coinSpin 1.8s cubic-bezier(0.4,0,0.2,1) forwards;}
+@keyframes coinSpin{
+  0%{transform:translate(-50%,-50%) rotateY(0) scale(1);}
+  30%{transform:translate(-50%,-70%) rotateY(900deg) scale(1.2);}
+  70%{transform:translate(-50%,-60%) rotateY(1620deg) scale(1.1);}
+  100%{transform:translate(-50%,-50%) rotateY(1800deg) scale(1);}
+}
+.coin-face{
+  position:absolute;inset:0;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;font-size:36px;gap:2px;
+  border:3px solid;
+}
+.coin-h{
+  background:radial-gradient(circle at 35% 35%, #2a1800, #0e0800);
+  border-color:rgba(255,204,0,0.6);
+  box-shadow:0 0 30px rgba(255,204,0,0.3),inset 0 0 20px rgba(255,204,0,0.1);
+}
+.coin-t{
+  background:radial-gradient(circle at 35% 35%, #001828, #000810);
+  border-color:rgba(0,221,255,0.6);
+  box-shadow:0 0 30px rgba(0,221,255,0.3),inset 0 0 20px rgba(0,221,255,0.1);
+  transform:rotateY(180deg);
+}
+.coin-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:0.7;font-family:'Exo 2',sans-serif;font-weight:700;}
+
+.coin-glow{
+  position:absolute;inset:-20px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,204,0,0.15),transparent 70%);
+  animation:coinGlow 2s ease-in-out infinite;
+}
+@keyframes coinGlow{0%,100%{opacity:0.4}50%{opacity:1}}
+
+.toss-btns{display:flex;gap:14px;margin-top:20px;width:100%;max-width:320px;margin-left:auto;margin-right:auto;}
+.btn-toss{
+  flex:1;padding:18px 12px;border-radius:14px;cursor:pointer;
+  font-family:'Exo 2',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;transition:all 0.2s;
+  display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid;
+}
+.btn-toss:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-heads{background:rgba(255,204,0,0.08);border-color:rgba(255,204,0,0.4);color:var(--gold);}
+.btn-heads:hover:not(:disabled){background:rgba(255,204,0,0.16);box-shadow:var(--glow-y);}
+.btn-tails{background:rgba(0,221,255,0.06);border-color:rgba(0,221,255,0.3);color:var(--cyan);}
+.btn-tails:hover:not(:disabled){background:rgba(0,221,255,0.12);box-shadow:var(--glow-c);}
+.btn-toss-icon{font-size:28px;}
+
+.toss-status{
+  min-height:36px;display:flex;align-items:center;justify-content:center;
+  margin-top:14px;
+}
+.status-pill{
+  padding:8px 18px;border-radius:30px;font-size:13px;font-weight:600;
+  background:rgba(0,255,170,0.06);border:1px solid rgba(0,255,170,0.2);
+  color:var(--green);letter-spacing:0.5px;
+}
+
+/* ═══════════════════════════════════════════
+   BAT/BOWL CHOICE SCREEN
+═══════════════════════════════════════════ */
+#batbowl-screen{gap:0;}
+.batbowl-wrap{text-align:center;width:100%;max-width:380px;}
+.trophy-anim{
+  font-size:52px;margin-bottom:16px;
+  filter:drop-shadow(0 0 20px rgba(255,204,0,0.6));
+  animation:trophyBounce 1s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes trophyBounce{0%{transform:scale(0) rotate(-20deg);}100%{transform:scale(1) rotate(0);}}
+
+.choice-cards{display:flex;gap:16px;margin-top:28px;}
+.choice-card{
+  flex:1;padding:24px 16px;border-radius:18px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:all 0.2s;position:relative;overflow:hidden;border:2px solid;
+}
+.choice-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.06),transparent);
+  opacity:0;transition:opacity 0.2s;
+}
+.choice-card:hover::after{opacity:1;}
+.choice-card:hover{transform:translateY(-4px) scale(1.03);}
+.choice-card:active{transform:scale(0.97);}
+.card-bat{background:rgba(0,255,170,0.06);border-color:rgba(0,255,170,0.35);color:var(--green);}
+.card-bat:hover{box-shadow:var(--glow-g);}
+.card-bowl{background:rgba(255,204,0,0.06);border-color:rgba(255,204,0,0.35);color:var(--gold);}
+.card-bowl:hover{box-shadow:var(--glow-y);}
+.card-icon{font-size:44px;filter:drop-shadow(0 0 12px currentColor);}
+.card-name{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.card-desc{font-size:11px;color:var(--muted);letter-spacing:1px;}
+
+/* ═══════════════════════════════════════════
+   TOSS WAIT SCREEN
+═══════════════════════════════════════════ */
+#tosswait-screen{gap:0;}
+.tosswait-wrap{text-align:center;}
+.tosswait-msg{
+  font-family:'Rajdhani',sans-serif;font-size:clamp(20px,5vw,28px);font-weight:600;
+  color:var(--gold);margin:20px 0 8px;letter-spacing:1px;
+}
+
+/* ═══════════════════════════════════════════
+   INNINGS BREAK SCREEN
+═══════════════════════════════════════════ */
+#break-screen{gap:0;}
+.break-wrap{text-align:center;width:100%;max-width:380px;}
+.break-score-big{
+  font-family:'Share Tech Mono',monospace;
+  font-size:clamp(64px,20vw,100px);
+  color:var(--green);line-height:1;
+  text-shadow:0 0 40px rgba(0,255,170,0.6),0 0 80px rgba(0,255,170,0.2);
+  animation:scoreIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes scoreIn{0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.break-target-line{
+  font-family:'Rajdhani',sans-serif;font-size:26px;color:var(--gold);
+  margin-top:8px;letter-spacing:2px;
+}
+.break-progress{
+  margin:24px 0;width:100%;height:6px;background:rgba(255,255,255,0.06);
+  border-radius:99px;overflow:hidden;
+}
+.break-progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));
+  border-radius:99px;animation:fillUp 3.5s linear forwards;
+}
+@keyframes fillUp{0%{width:0%}100%{width:100%}}
+
+/* ═══════════════════════════════════════════
+   GAME SCREEN  
+═══════════════════════════════════════════ */
+#game-screen{
+  justify-content:flex-start;padding:12px 16px 16px;gap:8px;
+}
+
+/* Scoreboard HUD */
+.hud{
+  width:100%;max-width:440px;
+  background:rgba(7,13,26,0.9);
+  border:1px solid rgba(0,255,170,0.15);
+  border-radius:18px;padding:14px 16px;
+  backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.hud-block{text-align:center;flex:1;}
+.hud-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px;}
+.hud-val{
+  font-family:'Share Tech Mono',monospace;
+  font-size:36px;line-height:1;color:var(--green);
+  transition:color 0.3s;
+}
+.hud-val.target{color:var(--gold);}
+.hud-val.danger{color:var(--red) !important;animation:dangerPulse 0.6s ease-in-out infinite alternate;}
+@keyframes dangerPulse{0%{text-shadow:none}100%{text-shadow:0 0 20px rgba(255,51,102,0.8)}}
+.hud-divider{width:1px;height:40px;background:rgba(0,255,170,0.1);flex-shrink:0;}
+
+/* Innings + Role */
+.game-meta{display:flex;align-items:center;gap:10px;width:100%;max-width:440px;}
+.innings-chip{
+  padding:5px 14px;border-radius:30px;font-size:11px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+  background:rgba(0,221,255,0.08);border:1px solid rgba(0,221,255,0.25);color:var(--cyan);
+}
+.role-chip{
+  flex:1;padding:7px 14px;border-radius:30px;font-size:12px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;text-align:center;
+  transition:all 0.3s;
+}
+.role-bat{background:rgba(0,255,170,0.08);border:1.5px solid rgba(0,255,170,0.3);color:var(--green);}
+.role-bowl{background:rgba(255,204,0,0.08);border:1.5px solid rgba(255,204,0,0.3);color:var(--gold);}
+
+/* Ball history strip */
+.history{
+  display:flex;flex-wrap:wrap;gap:5px;
+  width:100%;max-width:440px;min-height:30px;
+}
+.hball{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;
+  animation:ballPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes ballPop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+.hball-run{background:rgba(0,255,170,0.12);border:1.5px solid rgba(0,255,170,0.4);color:var(--green);}
+.hball-w{background:rgba(255,51,102,0.15);border:1.5px solid rgba(255,51,102,0.5);color:var(--red);}
+
+/* Reveal panel */
+.reveal-panel{
+  width:100%;max-width:440px;
+  background:rgba(7,13,26,0.95);
+  border-radius:18px;padding:16px;
+  border:1px solid rgba(0,255,170,0.15);
+  opacity:0;transform:scale(0.95);pointer-events:none;
+  transition:opacity 0.25s,transform 0.25s;
+  display:none;
+}
+.reveal-panel.show{display:block;opacity:1;transform:scale(1);pointer-events:auto;}
+.reveal-row{display:flex;align-items:center;gap:8px;}
+.reveal-side{flex:1;text-align:center;}
+.reveal-num{
+  font-family:'Share Tech Mono',monospace;
+  font-size:56px;line-height:1;font-weight:400;
+  animation:numReveal 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes numReveal{0%{transform:scale(0) rotateZ(-15deg);opacity:0}100%{transform:scale(1) rotateZ(0);opacity:1}}
+.reveal-num.bat-color{color:var(--green);text-shadow:0 0 20px rgba(0,255,170,0.6);}
+.reveal-num.bowl-color{color:var(--gold);text-shadow:0 0 20px rgba(255,204,0,0.6);}
+.reveal-num.out-color{color:var(--red);text-shadow:0 0 20px rgba(255,51,102,0.7);}
+.reveal-vs{
+  font-family:'Rajdhani',sans-serif;font-size:20px;color:var(--muted);font-weight:700;
+  padding:0 4px;
+}
+.result-strip{
+  margin-top:10px;padding:10px 16px;border-radius:10px;
+  text-align:center;font-size:16px;font-weight:700;letter-spacing:1px;
+  animation:stripIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes stripIn{0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.strip-wicket{background:rgba(255,51,102,0.12);border:1px solid rgba(255,51,102,0.4);color:var(--red);}
+.strip-runs{background:rgba(0,255,170,0.08);border:1px solid rgba(0,255,170,0.3);color:var(--green);}
+.strip-zero{background:rgba(100,120,140,0.1);border:1px solid rgba(100,120,140,0.3);color:var(--muted);}
+
+/* Number grid */
+.num-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+  width:100%;max-width:440px;
+}
+.nbt{
+  aspect-ratio:1;border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,255,255,0.05),rgba(255,255,255,0.01));
+  border:1.5px solid rgba(0,255,170,0.18);
+  color:var(--text);
+  font-family:'Share Tech Mono',monospace;font-size:26px;
+  cursor:pointer;transition:all 0.15s;
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.nbt::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at center,rgba(0,255,170,0.12) 0%,transparent 70%);
+  opacity:0;transition:opacity 0.15s;
+}
+.nbt:hover:not(:disabled)::before{opacity:1;}
+.nbt:hover:not(:disabled){
+  border-color:rgba(0,255,170,0.5);color:var(--green);
+  transform:scale(1.06);
+  box-shadow:0 4px 20px rgba(0,255,170,0.2);
+}
+.nbt:active:not(:disabled){transform:scale(0.94);}
+.nbt:disabled{opacity:0.3;cursor:not-allowed;}
+.nbt.picked{
+  border-color:var(--green);color:var(--green);
+  background:rgba(0,255,170,0.1);
+  box-shadow:var(--glow-g);
+}
+.nbt.zero-btn{
+  grid-column:span 4;aspect-ratio:unset;padding:13px;font-size:20px;
+  letter-spacing:4px;
+}
+.nbt.zero-btn::after{content:'DUCK · 0';font-size:11px;letter-spacing:3px;color:var(--muted);margin-left:10px;}
+
+.wait-text{
+  font-size:13px;color:var(--muted);text-align:center;
+  min-height:20px;letter-spacing:0.5px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.wait-dots span{
+  display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--green);margin:0 2px;
+  animation:wd 1.2s ease-in-out infinite;
+}
+.wait-dots span:nth-child(2){animation-delay:0.2s;}
+.wait-dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes wd{0%,80%,100%{transform:scale(0.6);opacity:0.3}40%{transform:scale(1.2);opacity:1}}
+
+/* ═══════════════════════════════════════════
+   RESULT SCREEN
+═══════════════════════════════════════════ */
+#result-screen{gap:0;}
+.result-wrap{text-align:center;width:100%;max-width:400px;}
+
+.result-icon-big{
+  font-size:72px;margin-bottom:12px;
+  filter:drop-shadow(0 0 30px rgba(255,204,0,0.7));
+  animation:iconBounceIn 0.8s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes iconBounceIn{0%{transform:scale(0) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+
+.winner-headline{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(28px,8vw,44px);font-weight:700;letter-spacing:2px;
+  line-height:1.1;
+  background:linear-gradient(135deg,var(--green),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:headlineIn 0.6s 0.2s both cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes headlineIn{0%{transform:translateY(20px);opacity:0}100%{transform:none;opacity:1}}
+
+.score-compare{
+  display:flex;gap:16px;justify-content:center;margin:24px 0;
+  animation:scoreCompareIn 0.5s 0.4s both ease-out;
+}
+@keyframes scoreCompareIn{0%{transform:translateY(16px);opacity:0}100%{transform:none;opacity:1}}
+.sc-pill{
+  flex:1;max-width:130px;padding:16px 12px;border-radius:16px;
+  background:rgba(7,13,26,0.9);border:1px solid rgba(0,255,170,0.15);
+}
+.sc-pill.winner-pill{border-color:rgba(255,204,0,0.4);background:rgba(255,204,0,0.05);}
+.sc-name{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.sc-num{
+  font-family:'Share Tech Mono',monospace;font-size:44px;line-height:1;
+  color:var(--green);
+}
+.sc-pill.winner-pill .sc-num{color:var(--gold);text-shadow:0 0 20px rgba(255,204,0,0.5);}
+.sc-crown{font-size:18px;margin-top:4px;}
+
+.btn-again{
+  width:100%;padding:16px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(0,255,170,0.12),rgba(0,204,136,0.06));
+  border:1.5px solid rgba(0,255,170,0.35);
+  color:var(--green);font-family:'Exo 2',sans-serif;font-size:15px;
+  font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  transition:all 0.2s;margin-top:4px;
+  animation:btnAppear 0.4s 0.6s both ease-out;
+}
+@keyframes btnAppear{0%{transform:translateY(12px);opacity:0}100%{transform:none;opacity:1}}
+.btn-again:hover{background:rgba(0,255,170,0.18);box-shadow:var(--glow-g);}
+
+/* ═══════════════════════════════════════════
+   DISCONNECT OVERLAY
+═══════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(2,4,9,0.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity 0.3s;
+}
+.overlay.show{opacity:1;pointer-events:all;}
+.overlay-icon{font-size:56px;filter:drop-shadow(0 0 20px rgba(255,51,102,0.7));}
+.overlay-title{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--red);letter-spacing:2px;}
+.overlay-sub{font-size:14px;color:var(--muted);text-align:center;max-width:260px;}
+
+/* ═══════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════ */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden;}
+.cp{
+  position:absolute;top:-16px;
+  border-radius:2px;
+  animation:cpFall linear forwards;
+}
+@keyframes cpFall{
+  0%{transform:translateY(0) rotate(0deg) scaleX(1);opacity:1}
+  85%{opacity:1}
+  100%{transform:translateY(105vh) rotate(720deg) scaleX(-1);opacity:0}
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:28px;left:50%;
+  transform:translateX(-50%) translateY(70px);
+  background:rgba(255,51,102,0.12);border:1px solid rgba(255,51,102,0.4);
+  color:var(--red);padding:11px 22px;border-radius:12px;
+  font-size:14px;font-weight:600;z-index:500;
+  transition:transform 0.3s;text-align:center;max-width:300px;
+  white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ═══════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════ */
+.section-eyebrow{
+  font-size:11px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;text-align:center;
+}
+.screen-title{
+  font-family:'Rajdhani',sans-serif;
+  font-size:clamp(24px,6vw,34px);font-weight:700;letter-spacing:2px;
+  text-align:center;line-height:1.1;
+}
+
+.pulse-ring{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:pulseRing 1.5s ease-in-out infinite;
+}
+@keyframes pulseRing{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:0.5}}
+
+/* spacer */
+.sp{flex-shrink:0;}
+
+/* ═══════════════════════════════════════════
+   MOBILE TWEAKS
+═══════════════════════════════════════════ */
+@media(max-height:680px){
+  #game-screen{gap:5px;}
+  .hud{padding:10px 14px;}
+  .hud-val{font-size:28px;}
+  .nbt{font-size:22px;}
+  .reveal-num{font-size:44px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="screen active" id="home-screen">
+  <div class="home-hero">
+    <div class="cricket-stadium">
+      <div class="stadium-oval"></div>
+      <div class="stadium-pitch"></div>
+      <div class="stadium-bat">🏏</div>
+    </div>
+    <div class="home-title">Hand Cricket</div>
+    <div class="home-subtitle">⚡ Real-time Multiplayer ⚡</div>
+  </div>
+
+  <div class="home-actions">
+    <button class="btn-cta btn-green" onclick="createRoom()">
+      <span>⚡</span> Create Room
+    </button>
+    <button class="btn-cta btn-gold" onclick="playVsBot()">
+      <span>🤖</span> Play vs Bot
+    </button>
+  </div>
+
+  <div class="join-card">
+    <div class="label-sm">Join a room</div>
+    <div class="join-row">
+      <input class="code-input" id="join-input" maxlength="4" placeholder="· · · ·"
+        autocomplete="off" spellcheck="false" inputmode="numeric"
+        oninput="this.value=this.value.replace(/\D/g,'')"/>
+      <button class="btn-join" onclick="joinRoom()">Join →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ WAITING ══════════════ -->
+<div class="screen" id="waiting-screen">
+  <div class="waiting-wrap">
+    <div class="section-eyebrow">Your Room Code</div>
+    <div class="code-display-box">
+      <div class="code-big mono" id="room-code-text">----</div>
+      <div class="share-hint">Share this with your opponent 👆</div>
+    </div>
+    <div class="radar">
+      <div class="radar-ring"></div>
+      <div class="radar-ring"></div>
+      <div class="radar-ring"></div>
+      <div class="radar-center">📡</div>
+    </div>
+    <div class="label-sm">Waiting for opponent to join...</div>
+  </div>
+</div>
+
+<!-- ══════════════ TOSS ══════════════ -->
+<div class="screen" id="toss-screen">
+  <div class="toss-wrap">
+    <div class="section-eyebrow">The Toss</div>
+    <div class="screen-title" style="color:var(--text)">Call It!</div>
+    <div class="coin-arena">
+      <div class="coin-glow"></div>
+      <div class="coin" id="coin">
+        <div class="coin-face coin-h">🟡<span class="coin-label">Heads</span></div>
+        <div class="coin-face coin-t">🔵<span class="coin-label">Tails</span></div>
+      </div>
+    </div>
+    <div class="toss-btns">
+      <button class="btn-toss btn-heads" id="btn-heads" onclick="tossPick('heads')">
+        <span class="btn-toss-icon">🟡</span>HEADS
+      </button>
+      <button class="btn-toss btn-tails" id="btn-tails" onclick="tossPick('tails')">
+        <span class="btn-toss-icon">🔵</span>TAILS
+      </button>
+    </div>
+    <div class="toss-status" id="toss-status"></div>
+  </div>
+</div>
+
+<!-- ══════════════ BAT/BOWL ══════════════ -->
+<div class="screen" id="batbowl-screen">
+  <div class="batbowl-wrap">
+    <div class="trophy-anim">🏆</div>
+    <div class="section-eyebrow">You Won the Toss!</div>
+    <div class="screen-title" style="color:var(--gold)">Choose Your Role</div>
+    <div class="choice-cards">
+      <div class="choice-card card-bat" onclick="batBowlPick('bat')">
+        <div class="card-icon">🏏</div>
+        <div class="card-name">Bat</div>
+        <div class="card-desc">Set the target</div>
+      </div>
+      <div class="choice-card card-bowl" onclick="batBowlPick('bowl')">
+        <div class="card-icon">🎳</div>
+        <div class="card-name">Bowl</div>
+        <div class="card-desc">Chase & defend</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TOSS WAIT ══════════════ -->
+<div class="screen" id="tosswait-screen">
+  <div class="tosswait-wrap">
+    <div class="section-eyebrow" id="tosswait-eyebrow">Toss Result</div>
+    <div class="tosswait-msg" id="tosswait-msg">Opponent won the toss!</div>
+    <div style="margin-top:12px;color:var(--muted);font-size:14px">They're choosing to bat or bowl...</div>
+    <div class="radar" style="margin-top:28px;">
+      <div class="radar-ring"></div><div class="radar-ring"></div><div class="radar-ring"></div>
+      <div class="radar-center">⏳</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ INNINGS BREAK ══════════════ -->
+<div class="screen" id="break-screen">
+  <div class="break-wrap">
+    <div class="section-eyebrow">📣 Innings Break</div>
+    <div class="screen-title" style="color:var(--muted);font-size:16px;margin-bottom:8px">1st Innings Score</div>
+    <div class="break-score-big mono" id="break-score">0</div>
+    <div class="break-target-line" id="break-target">Target: 1</div>
+    <div class="break-progress"><div class="break-progress-fill" id="break-fill"></div></div>
+    <div class="label-sm" style="margin-top:8px">2nd Innings starting soon...</div>
+  </div>
+</div>
+
+<!-- ══════════════ GAME ══════════════ -->
+<div class="screen" id="game-screen">
+  <!-- HUD Scoreboard -->
+  <div class="hud">
+    <div class="hud-block">
+      <div class="hud-label">You</div>
+      <div class="hud-val mono" id="hud-me">0</div>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-block">
+      <div class="hud-label" id="hud-target-label">Target</div>
+      <div class="hud-val mono target" id="hud-target">—</div>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-block">
+      <div class="hud-label" id="hud-opp-label">Opponent</div>
+      <div class="hud-val mono" id="hud-opp">0</div>
+    </div>
+  </div>
+
+  <!-- Meta row -->
+  <div class="game-meta">
+    <div class="innings-chip" id="innings-chip">Innings 1</div>
+    <div class="role-chip role-bat" id="role-chip">🏏 Batting</div>
+  </div>
+
+  <!-- Ball history -->
+  <div class="history" id="history"></div>
+
+  <!-- Reveal panel -->
+  <div class="reveal-panel" id="reveal-panel">
+    <div class="reveal-row">
+      <div class="reveal-side">
+        <div class="label-xs" style="margin-bottom:6px">🏏 Batter</div>
+        <div class="reveal-num bat-color" id="rv-bat">?</div>
+      </div>
+      <div class="reveal-vs">VS</div>
+      <div class="reveal-side">
+        <div class="label-xs" style="margin-bottom:6px">🎳 Bowler</div>
+        <div class="reveal-num bowl-color" id="rv-bowl">?</div>
+      </div>
+    </div>
+    <div class="result-strip" id="rv-strip"></div>
+  </div>
+
+  <!-- Number grid -->
+  <div class="num-grid" id="num-grid">
+    <button class="nbt" onclick="playNum(1)">1</button>
+    <button class="nbt" onclick="playNum(2)">2</button>
+    <button class="nbt" onclick="playNum(3)">3</button>
+    <button class="nbt" onclick="playNum(4)">4</button>
+    <button class="nbt" onclick="playNum(5)">5</button>
+    <button class="nbt" onclick="playNum(6)">6</button>
+    <button class="nbt zero-btn" onclick="playNum(0)"></button>
+  </div>
+
+  <!-- Wait message -->
+  <div class="wait-text" id="wait-text"></div>
+</div>
+
+<!-- ══════════════ RESULT ══════════════ -->
+<div class="screen" id="result-screen">
+  <div class="result-wrap">
+    <div class="result-icon-big" id="res-icon">🏆</div>
+    <div class="winner-headline" id="res-headline">You Win!</div>
+    <div class="score-compare">
+      <div class="sc-pill" id="sc-p1">
+        <div class="sc-name">Player 1</div>
+        <div class="sc-num mono" id="sc-p1-val">0</div>
+      </div>
+      <div class="sc-pill" id="sc-p2">
+        <div class="sc-name" id="sc-p2-name">Player 2</div>
+        <div class="sc-num mono" id="sc-p2-val">0</div>
+      </div>
+    </div>
+    <button class="btn-again" onclick="goHome()">↺ Play Again</button>
+  </div>
+</div>
+
+<!-- ══════════════ DISCONNECT ══════════════ -->
+<div class="overlay" id="dc-overlay">
+  <div class="overlay-icon">🔌</div>
+  <div class="overlay-title">Disconnected</div>
+  <div class="overlay-sub">Your opponent left the game.</div>
+  <button class="btn-cta btn-cyan" style="max-width:260px;margin-top:8px" onclick="goHome()">← Back to Home</button>
+</div>
+
+<!-- ══════════════ CONFETTI ══════════════ -->
+<div id="confetti"></div>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let ws = null;
+let myId = null;         // 1 or 2
+let vsBot = false;
+let isBatter = false;
+let inningsNum = 1;
+let myScore = 0;
+let oppScore = 0;
+let targetScore = null;
+let hasPicked = false;
+let gameActive = false;  // prevents stale timeouts from enabling buttons
+
+// ═══════════════════════════════════════════
+//  WEBSOCKET
+// ═══════════════════════════════════════════
+const wsUrl = location.protocol === 'https:'
+  ? 'wss://' + location.host
+  : 'ws://' + location.host;
+
+function connect(onOpen) {
+  if (ws) { try { ws.close(); } catch(e){} ws = null; }
+  ws = new WebSocket(wsUrl);
+  ws.onopen = onOpen;
+  ws.onmessage = e => { try { handleMsg(JSON.parse(e.data)); } catch(ex) { console.error(ex); } };
+  ws.onerror = () => toast('Connection error. Please refresh.');
+  ws.onclose = () => {};
+}
+
+function wsSend(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+}
+
+// ═══════════════════════════════════════════
+//  SCREEN
+// ═══════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+function createRoom() {
+  vsBot = false;
+  connect(() => wsSend({ type: 'create_room' }));
+}
+
+function playVsBot() {
+  vsBot = true;
+  connect(() => wsSend({ type: 'play_vs_bot' }));
+}
+
+function joinRoom() {
+  const code = document.getElementById('join-input').value.trim();
+  if (code.length !== 4) { toast('Enter the 4-digit room code!'); return; }
+  vsBot = false;
+  connect(() => wsSend({ type: 'join_room', code }));
+}
+
+function tossPick(choice) {
+  document.getElementById('btn-heads').disabled = true;
+  document.getElementById('btn-tails').disabled = true;
+  document.getElementById('toss-status').innerHTML =
+    '<div class="status-pill"><span class="wait-dots"><span></span><span></span><span></span></span> Waiting for opponent...</div>';
+  // Flip coin anim
+  const coin = document.getElementById('coin');
+  coin.classList.remove('flip');
+  void coin.offsetWidth;
+  coin.classList.add('flip');
+  wsSend({ type: 'toss_choice', choice });
+}
+
+function batBowlPick(choice) {
+  wsSend({ type: 'bat_bowl_choice', choice });
+}
+
+function playNum(n) {
+  if (!gameActive || hasPicked) return;
+  hasPicked = true;
+  // Highlight picked button
+  document.querySelectorAll('.nbt').forEach(b => {
+    const bNum = b.classList.contains('zero-btn') ? 0 : parseInt(b.textContent);
+    if (bNum === n) b.classList.add('picked');
+    b.disabled = true;
+  });
+  document.getElementById('wait-text').innerHTML =
+    '<span class="wait-dots"><span></span><span></span><span></span></span>&nbsp; Waiting for opponent...';
+  wsSend({ type: 'play_number', number: n });
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+// ═══════════════════════════════════════════
+//  MESSAGE HANDLER
+// ═══════════════════════════════════════════
+function handleMsg(msg) {
+  switch (msg.type) {
+
+    case 'room_created':
+      myId = msg.playerId;
+      if (msg.vsBot) {
+        // No waiting screen for bot — game_start comes right after
+      } else {
+        document.getElementById('room-code-text').textContent = msg.code;
+        show('waiting-screen');
+      }
+      break;
+
+    case 'room_joined':
+      myId = msg.playerId;
+      break;
+
+    case 'game_start':
+      show('toss-screen');
+      // Reset toss buttons in case of rematch
+      document.getElementById('btn-heads').disabled = false;
+      document.getElementById('btn-tails').disabled = false;
+      document.getElementById('toss-status').innerHTML = '';
+      break;
+
+    case 'toss_result': {
+      const won = msg.winner === myId;
+      if (won) {
+        show('batbowl-screen');
+      } else {
+        const who = vsBot ? '🤖 Bot' : `Player ${msg.winner}`;
+        document.getElementById('tosswait-msg').textContent =
+          `${who} won the toss (${msg.coin.toUpperCase()})!`;
+        show('tosswait-screen');
+      }
+      break;
+    }
+
+    case 'choose_bat_bowl':
+      show('batbowl-screen');
+      break;
+
+    case 'innings_start': {
+      const batterIs = msg.batter === myId;
+      isBatter = batterIs;
+      inningsNum = msg.target === null ? 1 : 2;
+      targetScore = msg.target;
+      hasPicked = false;
+      gameActive = true;
+
+      // Only reset visual scores at start of innings 1
+      if (inningsNum === 1) {
+        myScore = 0;
+        oppScore = 0;
+      }
+
+      // Update opponent label
+      document.getElementById('hud-opp-label').textContent = vsBot ? '🤖 Bot' : 'Opponent';
+
+      updateHUD();
+      updateRoleMeta();
+      resetGrid();
+      document.getElementById('history').innerHTML = '';
+      document.getElementById('reveal-panel').classList.remove('show');
+      document.getElementById('wait-text').textContent = '';
+      show('game-screen');
+      break;
+    }
+
+    case 'ball_result': {
+      const isWicket = msg.isWicket;
+      const runs = msg.runs;
+
+      // Server sends both scores now
+      if (isBatter) {
+        myScore = msg.batterScore;
+        oppScore = msg.bowlerScore;
+      } else {
+        oppScore = msg.batterScore;
+        myScore = msg.bowlerScore;
+      }
+      updateHUD();
+
+      // Show reveal panel
+      const panel = document.getElementById('reveal-panel');
+      panel.classList.add('show');
+
+      const rvBat = document.getElementById('rv-bat');
+      const rvBowl = document.getElementById('rv-bowl');
+      const rvStrip = document.getElementById('rv-strip');
+
+      // Trigger reflow for animation
+      rvBat.style.animation = 'none'; void rvBat.offsetWidth; rvBat.style.animation = '';
+      rvBowl.style.animation = 'none'; void rvBowl.offsetWidth; rvBowl.style.animation = '';
+
+      rvBat.textContent = msg.batterNumber;
+      rvBowl.textContent = msg.bowlerNumber;
+
+      if (isWicket) {
+        rvBat.className = 'reveal-num out-color';
+        rvBowl.className = 'reveal-num out-color';
+        rvStrip.textContent = '💥 WICKET! OUT!';
+        rvStrip.className = 'result-strip strip-wicket';
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } else if (runs === 0) {
+        rvBat.className = 'reveal-num bat-color';
+        rvBowl.className = 'reveal-num bowl-color';
+        rvStrip.textContent = '• Dot ball';
+        rvStrip.className = 'result-strip strip-zero';
+      } else {
+        rvBat.className = 'reveal-num bat-color';
+        rvBowl.className = 'reveal-num bowl-color';
+        rvStrip.textContent = `✨ +${runs} Run${runs !== 1 ? 's' : ''}!`;
+        rvStrip.className = 'result-strip strip-runs';
+      }
+
+      addBallDot(runs, isWicket);
+
+      // Reset after delay — but ONLY if game is still going
+      // (innings_end / game_over will set gameActive=false before timeout fires)
+      setTimeout(() => {
+        if (!gameActive) return;
+        panel.classList.remove('show');
+        rvStrip.textContent = '';
+        hasPicked = false;
+        document.getElementById('wait-text').textContent = '';
+        resetGrid();
+      }, 2200);
+      break;
+    }
+
+    case 'innings_end': {
+      gameActive = false;
+      document.getElementById('break-score').textContent = msg.score;
+      document.getElementById('break-target').textContent = `Target: ${msg.target}`;
+      // Restart progress bar animation
+      const fill = document.getElementById('break-fill');
+      fill.style.animation = 'none';
+      void fill.offsetWidth;
+      fill.style.animation = 'fillUp 3.5s linear forwards';
+      show('break-screen');
+      break;
+    }
+
+    case 'game_over': {
+      gameActive = false;
+      const { winner, scores } = msg;
+      document.getElementById('sc-p1-val').textContent = scores.p1;
+      document.getElementById('sc-p2-val').textContent = scores.p2;
+      document.getElementById('sc-p2-name').textContent = vsBot ? '🤖 Bot' : 'Player 2';
+
+      // Highlight winner pill
+      document.getElementById('sc-p1').classList.remove('winner-pill');
+      document.getElementById('sc-p2').classList.remove('winner-pill');
+
+      let headline, icon;
+      if (winner === 'tie') {
+        headline = "It's a Tie! 🤝";
+        icon = '🤝';
+      } else if (winner === myId) {
+        headline = vsBot ? 'You Crushed the Bot! 🏆' : 'YOU WIN! 🏆';
+        icon = '🏆';
+        const winnerPill = winner === 1 ? 'sc-p1' : 'sc-p2';
+        document.getElementById(winnerPill).classList.add('winner-pill');
+        launchConfetti();
+      } else {
+        headline = vsBot ? 'Bot Wins This Time 🤖' : 'You Lose 😔';
+        icon = vsBot ? '🤖' : '😔';
+        const winnerPill = winner === 1 ? 'sc-p1' : 'sc-p2';
+        document.getElementById(winnerPill).classList.add('winner-pill');
+      }
+      document.getElementById('res-headline').textContent = headline;
+      document.getElementById('res-icon').textContent = icon;
+      show('result-screen');
+      break;
+    }
+
+    case 'opponent_disconnected':
+      gameActive = false;
+      document.getElementById('dc-overlay').classList.add('show');
+      break;
+
+    case 'error':
+      toast(msg.message || 'Something went wrong.');
+      break;
+  }
+}
+
+// ═══════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hud-me').textContent = myScore;
+  document.getElementById('hud-opp').textContent = oppScore;
+  if (targetScore !== null) {
+    document.getElementById('hud-target-label').textContent = 'Target';
+    document.getElementById('hud-target').textContent = targetScore;
+    // Danger mode: chasing, within 5 of being out
+    const remaining = targetScore - (isBatter ? myScore : oppScore);
+    const chaserScore = isBatter ? myScore : oppScore;
+    if (inningsNum === 2 && remaining <= 5 && remaining > 0) {
+      document.getElementById('hud-target').classList.add('danger');
+    } else {
+      document.getElementById('hud-target').classList.remove('danger');
+    }
+  } else {
+    document.getElementById('hud-target-label').textContent = 'Target';
+    document.getElementById('hud-target').textContent = '—';
+    document.getElementById('hud-target').classList.remove('danger');
+  }
+}
+
+function updateRoleMeta() {
+  document.getElementById('innings-chip').textContent = `Innings ${inningsNum}`;
+  const chip = document.getElementById('role-chip');
+  if (isBatter) {
+    chip.textContent = '🏏 YOU ARE BATTING';
+    chip.className = 'role-chip role-bat';
+  } else {
+    chip.textContent = '🎳 YOU ARE BOWLING';
+    chip.className = 'role-chip role-bowl';
+  }
+}
+
+function resetGrid() {
+  document.querySelectorAll('.nbt').forEach(b => {
+    b.disabled = false;
+    b.classList.remove('picked');
+  });
+}
+
+function addBallDot(runs, isWicket) {
+  const h = document.getElementById('history');
+  const d = document.createElement('div');
+  d.className = 'hball ' + (isWicket ? 'hball-w' : 'hball-run');
+  d.textContent = isWicket ? 'W' : runs;
+  h.appendChild(d);
+}
+
+function launchConfetti() {
+  const el = document.getElementById('confetti');
+  el.innerHTML = '';
+  const colors = ['#00ffaa','#ffcc00','#ff3366','#00ddff','#ff88ff','#88ffff','#ffffff'];
+  for (let i = 0; i < 100; i++) {
+    const p = document.createElement('div');
+    p.className = 'cp';
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      width:${4+Math.random()*8}px;
+      height:${8+Math.random()*12}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${2+Math.random()*2.5}s;
+      animation-delay:${Math.random()*1.2}s;
+      transform:rotateZ(${Math.random()*360}deg);
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+    `;
+    el.appendChild(p);
+    p.addEventListener('animationend', () => p.remove());
+  }
+}
+
+function goHome() {
+  gameActive = false;
+  vsBot = false;
+  myId = null;
+  myScore = 0;
+  oppScore = 0;
+  targetScore = null;
+  hasPicked = false;
+  document.getElementById('dc-overlay').classList.remove('show');
+  document.getElementById('confetti').innerHTML = '';
+  document.getElementById('join-input').value = '';
+  document.getElementById('hud-target').classList.remove('danger');
+  if (ws) { try { ws.close(); } catch(e){} ws = null; }
+  show('home-screen');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
